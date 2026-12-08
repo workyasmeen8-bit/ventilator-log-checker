@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ventilator Log Checker</title><link rel="stylesheet" href="css/style.css"></head>
+<body><main>
+<h1>Ventilator Log Checker</h1>
+<p class="mut">Hamilton C1, T1, C2, C3. All processing happens in your browser; nothing is uploaded.</p>
+<div class="card"><h2>1. Add logs</h2>
+<textarea id="in" placeholder="Paste raw log text here…"></textarea>
+<div class="row"><button id="go">Check pasted text</button><label class="btn" for="files">Choose TXT / LOG files (many allowed)</label><input id="files" type="file" accept=".txt,.log,text/plain" multiple>
+<label class="mut"><input type="checkbox" id="o2" checked> Accept a failed O2 calibration entry (original app setting; flagged for review)</label><label class="mut">Session gap threshold (hours) <input id="gapHours" type="number" min="1" max="168" step="1" value="12" style="width:70px"></label></div>
+<progress id="bar" hidden></progress><p class="mut" id="msg" role="status"></p><div id="rep"></div></div>
+<div class="card"><h2>2. Sessions</h2><p id="sum"></p>
+<div class="row noprint"><button id="xl" class="needs">Export combined Excel</button><button id="zip" class="sec needs">Export all session reports (.zip)</button></div></div>
+<div id="list"></div>
+<div class="card noprint"><h2>3. Backup and restore</h2><div class="row" style="margin:0"><button id="bk" class="sec needs">Export JSON backup</button><label class="btn" for="rs">Restore from backup</label><input id="rs" type="file" accept=".json,application/json"><button id="clr" class="sec x needs">Delete all data</button></div><p class="mut" id="remind"></p></div>
+</main>
+<dialog id="dlg"><form method="dialog"><p id="dmsg"></p><div class="row" id="dbtn"></div></form></dialog>
+<script src="libs/exceljs.min.js"></script><script src="libs/jszip.min.js"></script>
+<script src="js/lists.js"></script><script src="js/parser.js"></script><script src="js/excel.js"></script><script src="js/report.js"></script><script src="js/backup.js"></script><script src="js/app.js"></script>
+</body></html>

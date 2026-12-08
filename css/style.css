@@ -1,0 +1,16 @@
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f24;--mut:#667085;--bd:#d9dde3;--ok:#0a7a3d;--okbg:#dcf5e5;--bad:#b42318;--badbg:#fde4e1;--warn:#92600a;--warnbg:#fdf0d5;--nf:#475467;--nfbg:#e4e7ec;--pri:#2457c5}
+@media(prefers-color-scheme:dark){:root{--bg:#14171c;--card:#1d2128;--tx:#e8eaed;--mut:#9aa3af;--bd:#343a44;--ok:#6ddc9a;--okbg:#17372a;--bad:#ff9b92;--badbg:#431e1b;--warn:#f3c773;--warnbg:#3f3016;--nf:#cbd1da;--nfbg:#2c323b;--pri:#7aa2f7}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 Arial,Helvetica,sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+main{max-width:1000px;margin:0 auto;padding:16px}h1{font-size:22px;margin:4px 0}h2{font-size:16px;margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:14px}
+textarea{width:100%;height:90px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);padding:8px;font:12px monospace}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+button,label.btn{background:var(--pri);color:#fff;border:1px solid var(--pri);border-radius:8px;padding:8px 12px;font:inherit;font-weight:bold;cursor:pointer}
+button.sec,label.btn{background:transparent;color:var(--pri)}button.sec.x{color:var(--bad);border-color:var(--bad)}input[type=file]{display:none}
+.mut{color:var(--mut);font-size:13px}.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-weight:bold;font-size:12px;white-space:nowrap}
+.Passed{background:var(--okbg);color:var(--ok)}.Failed{background:var(--badbg);color:var(--bad)}.NeedsReview{background:var(--warnbg);color:var(--warn)}.NotFound{background:var(--nfbg);color:var(--nf)}.Informational{background:#e8eefc;color:#334e8c}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{border:1px solid var(--bd);padding:5px 8px;text-align:left;vertical-align:top}th{background:var(--pri);color:#fff}
+input.eng{width:100%;min-width:140px;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:6px;padding:4px}
+progress{width:100%}details{margin-top:8px}summary{cursor:pointer;font-weight:bold}ul{margin:6px 0;padding-left:18px}code{font-size:12px;word-break:break-all}
+dialog{border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx);max-width:460px}
+@media print{.noprint{display:none}}
