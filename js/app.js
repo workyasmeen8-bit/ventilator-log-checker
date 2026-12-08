@@ -28,19 +28,30 @@ async function ingest(items){ // items: {text,label,file}
  await save();render();
 }
 function render(){
- const c={Passed:0,Failed:0,"Needs Review":0,"Not Found":0,Informational:0};sessions.forEach(s=>Object.keys(c).forEach(k=>c[k]+=(s.counts[k]||0)));
- $("sum").innerHTML=`<b>${sessions.length}</b> session(s) · tests: `+Object.keys(c).map(k=>`${pill(k)} ${c[k]}`).join(" ");
- $("rep").innerHTML=report.length?`<details open><summary>Processed files (${report.filter(r=>r.ok).length} ok, ${report.filter(r=>!r.ok).length} failed)</summary><ul>`+report.map(r=>`<li>${r.ok?"✔":"✖"} <b>${esc(r.label)}</b>: ${esc(r.msg)}</li>`).join("")+`</ul>${failedFiles.length?'<button id="retry" class="sec">Retry failed files</button>':""}</details>`:"";
+ const c={Passed:0,Failed:0,"Needs Review":0,"Not Found":0,Informational:0};
+ sessions.forEach(s=>Object.keys(c).forEach(k=>c[k]+=(s.counts[k]||0)));
+ const metric=(label,value,kind)=>`<div class="metric ${kind||""}"><strong>${value}</strong><span>${label}</span></div>`;
+ $("sum").innerHTML=[metric("Sessions",sessions.length,"total"),metric("Passed",c.Passed,"passed"),metric("Failed",c.Failed,"failed"),metric("Needs review",c["Needs Review"],"review"),metric("Not found",c["Not Found"],"missing")].join("");
+ $("rep").innerHTML=report.length?`<details><summary>File activity · ${report.filter(r=>r.ok).length} successful, ${report.filter(r=>!r.ok).length} failed</summary><ul>`+report.map(r=>`<li>${r.ok?"✓":"✕"} <b>${esc(r.label)}</b>: ${esc(r.msg)}</li>`).join("")+`</ul>${failedFiles.length?'<button id="retry" class="btn secondary">Retry failed files</button>':""}</details>`:"";
  if($("retry"))$("retry").onclick=()=>ingest(failedFiles.slice());
- const S=[...sessions].sort((a,b)=>(a.model+a.sn+a.sessionDate).localeCompare(b.model+b.sn+b.sessionDate));
- $("list").innerHTML=S.length?S.map(s=>{const i=sessions.indexOf(s);return `<div class="card"><div class="row" style="margin:0"><b>${esc(s.model)} · S/N ${esc(s.sn)}</b>${pill(s.result)}<span class="mut">Session ${esc(s.sessionDate)} · Export ${esc(s.exportDate)} ${esc(s.exportTime)}${s.sw?" · SW "+esc(s.sw):""}</span></div>
- <p class="mut">Latest calibration event: ${s.latestCalEvent?esc(s.latestCalEvent.type)+" "+pill(s.latestCalEvent.result)+" "+esc(s.latestCalEvent.date+" "+s.latestCalEvent.time):"none"} · Latest successful: ${s.latestCalSuccess?esc(s.latestCalSuccess.type)+" "+esc(s.latestCalSuccess.date+" "+s.latestCalSuccess.time):"none"} · Source: ${esc(s.source)}</p>
- <div class="row" style="margin:0 0 6px"><label class="mut">Calibration Engineer (optional)&nbsp;<input class="eng" data-i="${i}" value="${esc(s.engineer)}"></label><button class="sec" data-r="${i}">Export report</button><button class="sec x" data-d="${i}">Remove</button></div>
- ${s.warnings.length?`<details open><summary>${s.warnings.length} warning(s)</summary><ul>${s.warnings.map(w=>`<li>${esc(w)}</li>`).join("")}</ul></details>`:""}
- <details><summary>All tests and attempts (latest result shown in the first column)</summary><div class="scroll"><table><tr><th>Test</th><th>#</th><th>Date</th><th>Time</th><th>Result</th><th>Original log entry</th></tr>${(s.groupSummaries||[]).map(a=>`<tr><td>${esc(a.name)}</td><td>${a.n}</td><td>${a.date}</td><td>${a.time}</td><td>${pill(a.result)}</td><td><code>${esc(a.raw)}</code></td></tr>`).join("")}${(s.unlisted||[]).map(a=>`<tr><td>${esc(a.name)}</td><td>${a.n}</td><td>${a.date}</td><td>${a.time}</td><td>${pill(a.result)}</td><td><code>${esc(a.raw)}</code></td></tr>`).join("")}${s.tests.map(t=>t.attempts.length?t.attempts.map(a=>`<tr><td>${esc(t.name)}${t.latestValidResult?`<small class="mut"> · latest valid: ${esc(t.latestValidResult)}</small>`:""}</td><td>${a.n}</td><td>${a.date}</td><td>${a.time}</td><td>${pill(a.result)}</td><td><code>${esc(a.raw)}</code></td></tr>`).join(""):`<tr><td>${esc(t.name)}</td><td></td><td></td><td></td><td>${pill("Not Found")}</td><td class="mut">no matching entry</td></tr>`).join("")}</table></div></details></div>`;}).join(""):'<div class="card mut">No sessions yet. Add logs above.</div>';
+ const S=[...sessions].sort((a,b)=>(b.sessionDate||"").localeCompare(a.sessionDate||""));
+ $("list").innerHTML=S.length?S.map(s=>{
+  const i=sessions.indexOf(s),attemptCount=s.tests.reduce((n,t)=>n+t.attempts.length,0)+(s.unlisted||[]).length+(s.groupSummaries||[]).length;
+  const cal=s.latestCalEvent?`${esc(s.latestCalEvent.type)} · ${pill(s.latestCalEvent.result)} · ${esc(s.latestCalEvent.date)} ${esc(s.latestCalEvent.time)}`:"None recorded";
+  const tests=(s.groupSummaries||[]).map(a=>`<tr><td>${esc(a.name)} <span class="hint">(summary)</span></td><td>${a.n}</td><td>${esc(a.date)}</td><td>${esc(a.time)}</td><td>${pill(a.result)}</td><td><code>${esc(a.raw)}</code></td></tr>`).join("")
+   +(s.unlisted||[]).map(a=>`<tr><td>${esc(a.name)} <span class="hint">(unlisted)</span></td><td>${a.n}</td><td>${esc(a.date)}</td><td>${esc(a.time)}</td><td>${pill(a.result)}</td><td><code>${esc(a.raw)}</code></td></tr>`).join("")
+   +s.tests.map(t=>t.attempts.length?t.attempts.map(a=>`<tr><td>${esc(t.name)}${t.latestValidResult?`<div class="hint">Latest valid: ${esc(t.latestValidResult)}</div>`:""}</td><td>${a.n}</td><td>${esc(a.date)}</td><td>${esc(a.time)}</td><td>${pill(a.result)}</td><td><code>${esc(a.raw)}</code></td></tr>`).join(""):`<tr><td>${esc(t.name)}</td><td>—</td><td>—</td><td>—</td><td>${pill("Not Found")}</td><td class="hint">No matching entry</td></tr>`).join("");
+  return `<article class="session-card">
+   <div class="session-top"><div><div class="device-name">${esc(s.model)} <span class="device-meta">· S/N ${esc(s.sn)}</span></div><div class="device-meta">${esc(s.sessionDate)} · Exported ${esc(s.exportDate)} ${esc(s.exportTime)}${s.sw?` · SW ${esc(s.sw)}`:""}</div></div><div class="session-actions">${pill(s.result)}<button class="btn secondary" data-r="${i}">↓ Report</button><button class="btn danger" data-d="${i}">Remove</button></div></div>
+   <div class="session-info"><span>Latest calibration: <b>${cal}</b></span><span>Latest successful: <b>${s.latestCalSuccess?`${esc(s.latestCalSuccess.type)} · ${esc(s.latestCalSuccess.date)} ${esc(s.latestCalSuccess.time)}`:"None"}</b></span></div>
+   <div class="engine-row"><label for="eng-${i}">Calibration engineer</label><input id="eng-${i}" class="eng" data-i="${i}" value="${esc(s.engineer)}" placeholder="Optional"></div>
+   ${s.warnings.length?`<details><summary>Review flags · ${s.warnings.length}</summary><ul>${s.warnings.map(w=>`<li>${esc(w)}</li>`).join("")}</ul></details>`:""}
+   <details><summary>Test history · ${attemptCount} recorded entries</summary><div class="scroll"><table><thead><tr><th>Test</th><th>#</th><th>Date</th><th>Time</th><th>Result</th><th>Original entry</th></tr></thead><tbody>${tests}</tbody></table></div></details>
+  </article>`;
+ }).join(""):'<div class="empty-state"><strong>No sessions yet</strong>Upload a TXT or LOG file to see results here.</div>';
  document.querySelectorAll(".eng").forEach(el=>el.onchange=()=>{sessions[+el.dataset.i].engineer=el.value.trim();save();});
  document.querySelectorAll("[data-r]").forEach(el=>el.onclick=()=>exportOne(sessions[+el.dataset.r]));
- document.querySelectorAll("[data-d]").forEach(el=>el.onclick=()=>{if(confirm("Remove this session from the list? (Backup first if unsure.)")){sessions.splice(+el.dataset.d,1);save();render();}});
+ document.querySelectorAll("[data-d]").forEach(el=>el.onclick=()=>{if(confirm("Remove this session? Export a backup first if needed.")){sessions.splice(+el.dataset.d,1);save();render();}});
  document.querySelectorAll(".needs").forEach(b=>b.disabled=!sessions.length);
 }
 const dl=(blob,name)=>{const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);};

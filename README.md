@@ -21,3 +21,7 @@ Static, browser-only tool for Hamilton C1/T1/C2/C3 service logs. No server, no u
 
 ## Evaluation rules (summary; full detail in the user guide)
 Test lists are unchanged from the original app (`js/lists.js`); the only edit is that the Binary valve pattern now accepts `test` and `tests`. Results come from explicit indicators only: FAILED, PASSED, OK, successful. Anything else is Needs Review. Service software On/Off entries are Informational, not Passed. The `Alarm Mon. tests` aggregate is retained as a separate group summary and is not scored as an individual checklist test. Recovered fail-then-pass sequences require review. Attempts are ordered by log sequence (newest-first logs are reversed). Clock-correction lines define clock epochs; a corrected timeline is used only to group events into sessions, never to rewrite timestamps. Unlisted Test entries are preserved. No calibration validity periods or test criteria are invented.
+
+## Interface
+
+The interface uses a compact dashboard layout: upload first, concise session summaries, and expandable test history, review flags, advanced settings, and backup tools. All existing parsing, report, Excel, and backup functions remain available.

@@ -1,19 +1,85 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ventilator Log Checker</title><link rel="stylesheet" href="css/style.css"></head>
-<body><main>
-<h1>Ventilator Log Checker</h1>
-<p class="mut">Hamilton C1, T1, C2, C3. All processing happens in your browser; nothing is uploaded.</p>
-<div class="card"><h2>1. Add logs</h2>
-<textarea id="in" placeholder="Paste raw log text here…"></textarea>
-<div class="row"><button id="go">Check pasted text</button><label class="btn" for="files">Choose TXT / LOG files (many allowed)</label><input id="files" type="file" accept=".txt,.log,text/plain" multiple>
-<label class="mut"><input type="checkbox" id="o2" checked> Accept a failed O2 calibration entry (original app setting; flagged for review)</label><label class="mut">Session gap threshold (hours) <input id="gapHours" type="number" min="1" max="168" step="1" value="12" style="width:70px"></label></div>
-<progress id="bar" hidden></progress><p class="mut" id="msg" role="status"></p><div id="rep"></div></div>
-<div class="card"><h2>2. Sessions</h2><p id="sum"></p>
-<div class="row noprint"><button id="xl" class="needs">Export combined Excel</button><button id="zip" class="sec needs">Export all session reports (.zip)</button></div></div>
-<div id="list"></div>
-<div class="card noprint"><h2>3. Backup and restore</h2><div class="row" style="margin:0"><button id="bk" class="sec needs">Export JSON backup</button><label class="btn" for="rs">Restore from backup</label><input id="rs" type="file" accept=".json,application/json"><button id="clr" class="sec x needs">Delete all data</button></div><p class="mut" id="remind"></p></div>
-</main>
-<dialog id="dlg"><form method="dialog"><p id="dmsg"></p><div class="row" id="dbtn"></div></form></dialog>
-<script src="libs/exceljs.min.js"></script><script src="libs/jszip.min.js"></script>
-<script src="js/lists.js"></script><script src="js/parser.js"></script><script src="js/excel.js"></script><script src="js/report.js"></script><script src="js/backup.js"></script><script src="js/app.js"></script>
-</body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f7f8">
+  <title>Ventilator Log Checker</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand-mark" aria-hidden="true">V</div>
+      <div class="brand-copy">
+        <h1>Ventilator Log Checker</h1>
+        <p>Hamilton C1 · T1 · C2 · C3 <span class="privacy"><span class="privacy-dot"></span> Private on this device</span></p>
+      </div>
+    </header>
+
+    <section class="upload-card" aria-labelledby="upload-title">
+      <div class="upload-icon" aria-hidden="true">↑</div>
+      <div class="upload-copy">
+        <h2 id="upload-title">Check service logs</h2>
+        <p>Choose one or more TXT / LOG files to get started.</p>
+      </div>
+      <label class="btn primary upload-button" for="files">＋ Choose log files</label>
+      <input id="files" type="file" accept=".txt,.log,text/plain" multiple>
+      <details class="paste-area">
+        <summary>Or paste log text</summary>
+        <textarea id="in" placeholder="Paste raw service log text here…"></textarea>
+        <button id="go" class="btn secondary">Check pasted text</button>
+      </details>
+      <details class="advanced">
+        <summary>Advanced settings</summary>
+        <div class="settings-row">
+          <label><input type="checkbox" id="o2" checked> Accept failed O₂ calibration entry <span class="hint">(flagged for review)</span></label>
+          <label>Session gap <input id="gapHours" type="number" min="1" max="168" step="1" value="12"> hours</label>
+        </div>
+      </details>
+      <div class="processing" id="processing">
+        <progress id="bar" hidden></progress>
+        <p class="status-message" id="msg" role="status" aria-live="polite"></p>
+        <div id="rep"></div>
+      </div>
+    </section>
+
+    <section class="results-section" aria-labelledby="results-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">YOUR WORKSPACE</p>
+          <h2 id="results-title">Session results</h2>
+        </div>
+        <div class="export-actions">
+          <button id="xl" class="btn secondary needs">↓ Excel</button>
+          <button id="zip" class="btn secondary needs">↓ All reports</button>
+        </div>
+      </div>
+      <div id="sum" class="summary-strip"></div>
+      <div id="list" class="session-list"></div>
+    </section>
+
+    <details class="data-tools">
+      <summary>Backup &amp; data</summary>
+      <div class="data-actions">
+        <button id="bk" class="btn secondary needs">↓ Backup data</button>
+        <label class="btn secondary" for="rs">↑ Restore backup</label>
+        <input id="rs" type="file" accept=".json,application/json">
+        <button id="clr" class="btn danger needs">Delete all data</button>
+      </div>
+      <p class="footnote" id="remind"></p>
+    </details>
+    <footer>Ventilator Log Checker <span>·</span> Your files stay in this browser.</footer>
+  </main>
+
+  <dialog id="dlg"><form method="dialog"><p id="dmsg"></p><div class="dialog-actions" id="dbtn"></div></form></dialog>
+  <script src="libs/exceljs.min.js"></script>
+  <script src="libs/jszip.min.js"></script>
+  <script src="js/lists.js"></script>
+  <script src="js/parser.js"></script>
+  <script src="js/excel.js"></script>
+  <script src="js/report.js"></script>
+  <script src="js/backup.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
